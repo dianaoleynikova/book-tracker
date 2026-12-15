@@ -27,3 +27,22 @@ test('invalid registration', () => {
   });
   assert.throws(() => auth.register({ ...data, name: ' ' }), { status: 400 });
 });
+test('session expires after 7 days', (t) => {
+  t.mock.method(Date, 'now', () => 0);
+
+  const auth = createAuth();
+  auth.register(data);
+
+  const { token } = auth.login(data);
+  const ttl = 7 * 24 * 60 * 60 * 1000;
+
+  Date.now.mock.mockImplementation(() => ttl - 1);
+
+  assert.equal(auth.authenticate(token).email, data.email);
+
+  Date.now.mock.mockImplementation(() => ttl);
+
+  assert.throws(() => auth.authenticate(token), {
+    status: 401,
+  });
+});

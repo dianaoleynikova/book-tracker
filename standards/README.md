@@ -8,3 +8,7 @@
 - Feature branch, невеликі змістовні коміти, PR із критеріями приймання, merge після перевірок.
 - make check: format → lint → test → smoke → build. Hooks на commit і push блокують невдалу перевірку.
 - Definition of Done: див. DoD.md.
+
+## Детальні стандарти
+
+- [Оформлення специфікації](SPEC.md).

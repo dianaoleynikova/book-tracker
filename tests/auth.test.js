@@ -46,3 +46,29 @@ test('session expires after 7 days', (t) => {
     status: 401,
   });
 });
+test('invalid email and password length', () => {
+  const auth = createAuth();
+
+  assert.throws(() => auth.register({ ...data, email: 'invalid-email' }), {
+    status: 400,
+  });
+
+  assert.throws(() => auth.register({ ...data, password: 'a'.repeat(129) }), {
+    status: 400,
+  });
+});
+
+test('duplicate email is case insensitive', () => {
+  const auth = createAuth();
+
+  auth.register(data);
+
+  assert.throws(
+    () =>
+      auth.register({
+        ...data,
+        email: data.email.toUpperCase(),
+      }),
+    { status: 409 },
+  );
+});

@@ -17,6 +17,12 @@ test('HTTP auth flow', async () => {
     });
   try {
     assert.equal((await fetch(base + '/health')).status, 200);
+    const versionResponse = await fetch(base + '/version');
+    assert.equal(versionResponse.status, 200);
+
+    const versionData = await versionResponse.json();
+    assert.equal(versionData.version, '1.0.0');
+    assert.match(versionData.sha, /^[a-f0-9]{40}$/);
     const data = {
       name: 'Diana',
       email: 'diana@example.com',

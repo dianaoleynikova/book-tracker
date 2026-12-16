@@ -1,30 +1,183 @@
-Book Tracker
+# Book Tracker
 
-Book Tracker is a web application for managing a personal book collection and tracking reading progress.
+Book Tracker — вебзастосунок для керування
+особистою бібліотекою та відстеження прогресу
+читання книжок.
 
-Project Goals
+## Мета проєкту
 
-- Organize books in a personal library.
-- Track reading status.
-- Rate books and write reviews.
-- View reading progress.
+- Організація особистої бібліотеки.
+- Відстеження статусу читання.
+- Збереження поточної сторінки книжки.
+- Розрахунок прогресу читання.
+- Пошук, фільтрація та сортування книжок.
+- Архівування та відновлення книжок.
 
-Project Status
+## Поточний стан
 
-Initial project setup and architecture design.
+Завдання 1 — фундамент проєкту,
+інженерні стандарти та початковий HTTP API.
 
-Documentation
+Реалізовано:
 
-- spec.md — project requirements and acceptance criteria.
-- standards/ — engineering standards.
-- adr/ — architecture decision records.
+- Реєстрацію користувачів.
+- Вхід до облікового запису.
+- Перевірку активної сесії.
+- Вихід з облікового запису.
+- Отримання списку демонстраційних книжок.
+- Створення книжки з валідацією даних.
+- Перевірку стану сервера.
+- Отримання інформації про версію.
+- Автоматизовані перевірки якості.
 
-Getting Started
+## Технології
 
-Setup and run instructions will be added as the application is implemented.
+- JavaScript.
+- Node.js.
+- Express 5.
+- ECMAScript Modules.
+- npm.
+- Prettier.
+- ESLint.
+- Node.js test runner.
+- esbuild.
+- Makefile.
+- Git hooks.
 
-## Task 1
+## Вимоги до середовища
 
-Run `npm install`, `npm run format`, `make check`, `npm start`.
-Authentication endpoints: POST /auth/register, POST /auth/login, GET /auth/me, POST /auth/logout. Use Authorization: Bearer TOKEN for me/logout.
-Existing book prototype: GET /books, GET /books/first, POST /books. Books remain shared demo data, not private user libraries; per-user persistence belongs to task 2. Ratings and reviews are future scope, not v1.
+- Node.js 24 (перевірено на 24.13.0).
+- npm.
+- Git.
+- Make.
+
+## Встановлення та запуск
+
+```bash
+git clone https://github.com/dianaoleynikova/book-tracker.git
+cd book-tracker
+npm ci
+make check
+npm start
+```
+
+За замовчуванням сервер доступний за адресою:
+
+http://localhost:3000
+
+## HTTP API
+
+| Метод | Маршрут        | Призначення             |
+| ----- | -------------- | ----------------------- |
+| GET   | /health        | Перевірка стану сервера |
+| GET   | /version       | Інформація про версію   |
+| POST  | /auth/register | Реєстрація              |
+| POST  | /auth/login    | Вхід                    |
+| GET   | /auth/me       | Поточний користувач     |
+| POST  | /auth/logout   | Завершення сесії        |
+| GET   | /books         | Список книжок           |
+| GET   | /books/first   | Перша книжка            |
+| POST  | /books         | Створення книжки        |
+
+Для захищених маршрутів використовується заголовок:
+
+```text
+Authorization: Bearer TOKEN
+```
+
+Термін дії сесії становить 7 днів.
+
+## Архітектура
+
+Застосунок використовує багатошарову
+монолітну архітектуру.
+
+```text
+src/
+├── app.js
+├── server.js
+├── auth.js
+├── version.js
+├── services/
+│   └── book.service.js
+└── repositories/
+    ├── book.repo.js
+    ├── user.repo.js
+    └── session.repo.js
+```
+
+HTTP-шар викликає бізнес-логіку,
+а бізнес-логіка звертається до репозиторіїв.
+
+Прямий доступ HTTP-шару до репозиторіїв
+не допускається.
+
+## Перевірки якості
+
+| Команда              | Призначення                    |
+| -------------------- | ------------------------------ |
+| npm run format       | Форматування                   |
+| npm run format:check | Перевірка форматування         |
+| npm run lint         | Статичний аналіз               |
+| npm test             | Unit-тести                     |
+| npm run smoke        | HTTP smoke-тести               |
+| npm run build        | Збірка                         |
+| npm audit            | Аудит залежностей              |
+| make check           | Обов'язковий конвеєр перевірок |
+
+## Git hooks
+
+У репозиторії використовуються:
+
+- pre-commit;
+- pre-push.
+
+Hooks автоматично підключаються під час
+npm ci або npm install через prepare script.
+
+Перевірка налаштування:
+
+```bash
+git config --get core.hooksPath
+```
+
+Очікуване значення:
+
+```text
+.githooks
+```
+
+За необхідності ручного підключення:
+
+```bash
+make hooks
+```
+
+Обидва hooks запускають make check.
+
+Якщо будь-яка обов'язкова перевірка завершується
+помилкою, відповідна Git-операція блокується.
+
+## Документація
+
+- [Специфікація](spec.md).
+- [Інженерні стандарти](standards/README.md).
+- [Стандарт SPEC](standards/SPEC.md).
+- [Стандарт ADR](standards/ADR.md).
+- [Стандарт перевірок](standards/CHECKS.md).
+- [Definition of Done](DoD.md).
+- [Архітектурні рішення](docs/adr/).
+- [Аудит](AUDIT.md).
+- [Захист завдання](DEFENSE.md).
+- [Документування допомоги AI](ai/).
+
+## Обмеження поточної реалізації
+
+- Дані зберігаються в оперативній пам'яті.
+- Після перезапуску створені дані втрачаються.
+- Книжки є спільними демонстраційними даними.
+- Персональні бібліотеки ще не реалізовано.
+- PostgreSQL буде інтегровано в завданні 2.
+- Оцінки та відгуки не входять до першої версії.
+- Автоматичне підключення Git hooks потребує
+  встановлення залежностей у Git-репозиторії.

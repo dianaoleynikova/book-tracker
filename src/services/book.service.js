@@ -1,4 +1,4 @@
-import { addBook } from '../repositories/book.repo.js';
+import { addBook, getAllBooks } from '../repositories/book.repo.js';
 
 export function createBook(book) {
   book = book ?? {};
@@ -41,6 +41,13 @@ export function createBook(book) {
   };
 
   return addBook(newBook);
+}
+export function listBooks() {
+  return getAllBooks();
+}
+
+export function getFirstBook() {
+  return getAllBooks()[0];
 }
 
 export class ValidationError extends Error {}

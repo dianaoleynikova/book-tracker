@@ -1,6 +1,10 @@
 import express from 'express';
-import { getAllBooks } from './repositories/book.repo.js';
-import { createBook, ValidationError } from './services/book.service.js';
+import {
+  createBook,
+  listBooks,
+  getFirstBook,
+  ValidationError,
+} from './services/book.service.js';
 import { createAuth, AuthError } from './auth.js';
 import { getVersion } from './version.js';
 export function createApp(auth = createAuth()) {
@@ -11,8 +15,8 @@ export function createApp(auth = createAuth()) {
     req.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
   app.get('/version', (req, res) => res.json(version));
-  app.get('/books', (req, res) => res.json(getAllBooks()));
-  app.get('/books/first', (req, res) => res.json(getAllBooks()[0]));
+  app.get('/books', (req, res) => res.json(listBooks()));
+  app.get('/books/first', (req, res) => res.json(getFirstBook()));
   app.post('/books', (req, res) => res.status(201).json(createBook(req.body)));
   app.post('/auth/register', (req, res) =>
     res.status(201).json(auth.register(req.body)),
